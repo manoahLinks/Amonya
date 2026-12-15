@@ -35,5 +35,5 @@ Test it: `npm run test:settle` (uses a fake Paystack against your local DB).
 
 1. Create a Postgres database. Set `DATABASE_URL` to the pooled connection string and `DIRECT_URL` to the direct one (Neon shows both under Connect).
 2. Set all variables from `.env.example` in Vercel (`NEXT_PUBLIC_SITE_URL` = your real domain).
-3. Run `npm run db:deploy` with `DIRECT_URL` pointing at the production database.
+3. Run `npm run db:deploy` with `DIRECT_URL` pointing at the production database. Add `?connect_timeout=30` to the URL: from Nigeria the TLS handshake to an EU server can exceed Prisma's 5-second default, which shows up as `P1001: Can't reach database server`.
 4. Set the Paystack webhook URL, then make one real ₦100 vote to confirm.
