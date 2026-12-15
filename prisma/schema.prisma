@@ -1,0 +1,73 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Category {
+  MR
+  MISS
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  FAILED
+}
+
+model Contestant {
+  id        String          @id @default(cuid())
+  name      String
+  category  Category
+  number    Int
+  bio       String          @default("")
+  votes     Int             @default(0)
+  active    Boolean         @default(true)
+  hasPhoto  Boolean         @default(false)
+  photo     ContestantPhoto?
+  orders    VoteOrder[]
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  @@unique([category, number])
+  @@index([category, votes])
+}
+
+/// Photos live in their own table so contestant lists never load image bytes.
+model ContestantPhoto {
+  contestantId String     @id
+  contestant   Contestant @relation(fields: [contestantId], references: [id], onDelete: Cascade)
+  data         Bytes
+  mimeType     String
+  updatedAt    DateTime   @updatedAt
+}
+
+model VoteOrder {
+  id           String      @id @default(cuid())
+  reference    String      @unique
+  contestantId String
+  contestant   Contestant  @relation(fields: [contestantId], references: [id], onDelete: Restrict)
+  votes        Int
+  amountKobo   Int
+  email        String
+  name         String?
+  phone        String?
+  status       OrderStatus @default(PENDING)
+  channel      String?
+  paidAt       DateTime?
+  createdAt    DateTime    @default(now())
+
+  @@index([status, createdAt])
+  @@index([contestantId])
+}
+
+/// Single-row table (id = 1) holding event settings the admin can change.
+model Settings {
+  id              Int       @id @default(1)
+  votingOpen      Boolean   @default(true)
+  closesAt        DateTime?
+  updatedAt       DateTime  @updatedAt
+}

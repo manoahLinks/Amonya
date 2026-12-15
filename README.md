@@ -1,36 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Mr & Miss Amo 2026 — Voting
 
-## Getting Started
+Paid voting site for the pageant. ₦100 per vote, unlimited votes, payments via Paystack.
+Votes are counted **only after Paystack confirms the payment**.
 
-First, run the development server:
+## Run locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env        # then fill in the values
+npm run db:migrate          # create tables
+npm run db:seed             # optional: sample contestants
+npm run dev                 # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Admin: http://localhost:3000/admin (password = `ADMIN_PASSWORD`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## How payment → votes works
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Voter picks a contestant and a number of votes → `POST /api/votes` creates a PENDING order and a Paystack transaction (amount = votes × ₦100).
+2. Voter pays on Paystack and is sent back to `/vote/complete?reference=…`.
+3. Votes are added by `settleOrder()` (`src/lib/votes.ts`), triggered by **both** the callback page and the Paystack webhook (`/api/paystack/webhook`).
+   It always re-verifies the transaction with Paystack's API, checks the amount and currency, and counts each reference exactly once.
 
-## Learn More
+Test it: `npm run test:settle` (uses a fake Paystack against your local DB).
 
-To learn more about Next.js, take a look at the following resources:
+## Paystack setup
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Put your secret key in `PAYSTACK_SECRET_KEY` (test key while building, live key at launch).
+- Dashboard → Settings → API Keys & Webhooks → Webhook URL: `https://YOUR-DOMAIN/api/paystack/webhook`
+- Fees are absorbed by the event (Paystack's default — voters pay exactly ₦100 × votes).
+- Test cards: https://paystack.com/docs/payments/test-payments
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Deploy (Vercel + Neon/Supabase Postgres)
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Create a Postgres database. Set `DATABASE_URL` to the pooled connection string and `DIRECT_URL` to the direct one (Neon shows both under Connect).
+2. Set all variables from `.env.example` in Vercel (`NEXT_PUBLIC_SITE_URL` = your real domain).
+3. Run `npm run db:deploy` with `DIRECT_URL` pointing at the production database.
+4. Set the Paystack webhook URL, then make one real ₦100 vote to confirm.
