@@ -51,7 +51,7 @@ export function ContestantBrowser({
               aria-selected={category === cat}
               aria-controls="contestant-grid"
               onClick={() => choose(cat)}
-              className={`min-h-11 rounded-full px-6 font-semibold transition-colors ${
+              className={`min-h-11 whitespace-nowrap rounded-full px-3 font-semibold transition-colors sm:px-6 ${
                 category === cat ? "bg-brand text-white" : "text-muted hover:text-ink"
               }`}
             >
@@ -98,7 +98,7 @@ export function ContestantBrowser({
             No {LABEL[category]} contestant matches “{query.trim()}”. Try a first name or a contestant number.
           </p>
         ) : (
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-6 sm:gap-y-8 md:grid-cols-3 lg:grid-cols-4">
             {list.map((c, i) => (
               <li key={c.id}>
                 <Link href={`/contestants/${c.id}`} className="group block rounded-xl">
@@ -113,7 +113,7 @@ export function ContestantBrowser({
                     />
                     <span className="sash" aria-hidden>No. {c.number}</span>
                   </div>
-                  <h3 className="mt-3 font-display text-lg font-semibold leading-snug text-ink">
+                  <h3 className="mt-2.5 line-clamp-2 font-display text-[1.0625rem] font-semibold leading-snug text-ink sm:mt-3 sm:text-lg">
                     {c.name}
                     <span className="sr-only">, {LABEL[category]} number {c.number}</span>
                   </h3>

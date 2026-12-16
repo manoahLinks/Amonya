@@ -46,7 +46,7 @@ export function VoteForm({ contestantId }: { contestantId: string }) {
   }
 
   return (
-    <form onSubmit={submit} noValidate className="card space-y-6 rounded-2xl p-5 sm:p-6">
+    <form onSubmit={submit} noValidate className="card space-y-5 rounded-2xl p-4 sm:space-y-6 sm:p-6">
       <div>
         <label htmlFor={votesId} className="block font-semibold">
           Number of votes
@@ -78,7 +78,7 @@ export function VoteForm({ contestantId }: { contestantId: string }) {
               type="button"
               aria-pressed={votes === q}
               onClick={() => setVotesText(String(q))}
-              className={`min-h-10 rounded-full border text-sm font-medium tabular-nums transition-colors ${
+              className={`min-h-11 rounded-full border text-sm font-medium tabular-nums transition-colors ${
                 votes === q ? "border-brand bg-brand text-white" : "border-line-strong hover:border-brand hover:text-brand"
               }`}
             >
