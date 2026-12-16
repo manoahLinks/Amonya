@@ -32,9 +32,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <header className="sticky top-0 z-30 bg-paper/95 backdrop-blur supports-[backdrop-filter]:bg-paper/80">
           <div className="ribbon" />
-          <div className="mx-auto flex h-16 max-w-6xl items-center px-5">
-            <Link href="/" className="font-display text-lg font-semibold text-ink sm:text-xl" aria-label={`${EVENT_NAME} home`}>
-              Mr &amp; Miss Amo <span className="font-normal text-brand">2026</span>
+          <div className="mx-auto flex h-14 max-w-6xl items-center px-5 sm:h-16">
+            <Link href="/" className="inline-flex min-h-11 items-center font-display text-lg font-semibold text-ink sm:text-xl" aria-label={`${EVENT_NAME} home`}>
+              <span>
+                Mr &amp; Miss Amo <span className="font-normal text-brand">2026</span>
+              </span>
             </Link>
           </div>
           <div className="h-px bg-line" />
@@ -45,7 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </main>
 
         <footer className="border-t border-line bg-mist">
-          <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-8 text-xs text-muted sm:flex-row sm:justify-between">
+          <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-8 text-xs text-muted sm:flex-row sm:justify-between">
             <p>Each vote is {formatNaira(VOTE_PRICE_NAIRA)}. Payments are processed securely by Paystack.</p>
             <p>{EVENT_NAME}</p>
           </div>

@@ -54,6 +54,8 @@ html {
 }
 
 body {
+  /* Safety net: nothing should ever make a phone scroll sideways. clip (not hidden) keeps sticky working. */
+  overflow-x: clip;
   background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans);
@@ -67,6 +69,26 @@ body {
   font-variant-numeric: lining-nums;
   font-optical-sizing: auto;
   letter-spacing: -0.01em;
+}
+
+/* Phones: no grey flash on tap, and no 300ms wait for a double-tap zoom on controls. */
+a,
+button,
+input,
+select,
+textarea,
+label,
+summary {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* Hide the scrollbar on horizontally scrolling rows (tabs, filters) while keeping them scrollable. */
+.scrollbar-none {
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
 }
 
 ::selection {
@@ -177,7 +199,12 @@ body {
     padding: 0 1.5rem;
     font-weight: 600;
     font-size: var(--text-sm);
-    transition: background-color 150ms, color 150ms, border-color 150ms;
+    white-space: nowrap;
+    transition: background-color 150ms, color 150ms, border-color 150ms, transform 100ms;
+  }
+  /* Touch feedback: a slight press so taps feel registered on phones. */
+  .btn:active:not(:disabled) {
+    transform: scale(0.98);
   }
   .btn-primary {
     background: var(--color-brand);
@@ -232,6 +259,14 @@ body {
   }
   .input[aria-invalid="true"] {
     border-color: var(--color-accent);
+  }
+
+  /* Checkboxes big enough to hit with a thumb. */
+  .checkbox {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex-shrink: 0;
+    accent-color: var(--color-brand);
   }
 }
 

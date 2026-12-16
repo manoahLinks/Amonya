@@ -36,14 +36,14 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           </>
         )}
         <HeroFlag />
-        <div className="relative mx-auto max-w-6xl px-5 pb-10 pt-12 sm:pb-14 sm:pt-16">
-          <h1 className="max-w-[11ch] font-display text-[2.75rem] font-semibold leading-[1.02] sm:text-[4.5rem]">
+        <div className="relative mx-auto max-w-6xl px-5 pb-8 pt-9 sm:pb-14 sm:pt-16">
+          <h1 className="max-w-[11ch] font-display text-[clamp(2.25rem,11vw,2.75rem)] font-semibold leading-[1.02] sm:text-[4.5rem]">
             Mr &amp; Miss Amo 2026
           </h1>
-          <p className="mt-4 max-w-[34ch] text-lg text-white/85">
+          <p className="mt-3 max-w-[34ch] text-base text-white/85 sm:mt-4 sm:text-lg">
             Vote for your favourite. {formatNaira(VOTE_PRICE_NAIRA)} per vote, as many times as you like.
           </p>
-          <div className="mt-8">
+          <div className="mt-6 sm:mt-8">
             {voting.open && voting.closesAt ? (
               <Countdown closesAt={voting.closesAt.toISOString()} />
             ) : !voting.open ? (
@@ -53,7 +53,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         </div>
       </section>
 
-      <section id="contestants" aria-label="Contestants" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-8 sm:py-12">
+      <section id="contestants" aria-label="Contestants" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-6 sm:px-5 sm:py-12">
         <ContestantBrowser
           contestants={{ MR: mr.map(toBrowser), MISS: miss.map(toBrowser) }}
           initialCategory={c === "miss" ? "MISS" : "MR"}

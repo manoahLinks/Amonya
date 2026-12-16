@@ -56,13 +56,13 @@ export function ContestantForm({ initial = {}, notice }: { initial?: Initial; no
     <form action={action} className="grid gap-6 md:grid-cols-[260px_1fr]">
       {initial.id && <input type="hidden" name="id" value={initial.id} />}
 
-      <label className="block cursor-pointer">
+      <label className="mx-auto block w-full max-w-[15rem] cursor-pointer md:max-w-none">
         <div className="flex aspect-[4/5] items-center justify-center overflow-hidden rounded-2xl border border-dashed border-line bg-surface-2 text-sm text-muted hover:border-brand">
           {preview ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={preview} alt="" className="h-full w-full object-cover" />
           ) : (
-            "Click to upload photo"
+            "Tap to add a photo"
           )}
         </div>
         <input
@@ -103,15 +103,15 @@ export function ContestantForm({ initial = {}, notice }: { initial?: Initial; no
           <label className="mb-1.5 block text-sm text-muted">Bio</label>
           <textarea name="bio" rows={5} defaultValue={initial.bio} className="input" />
         </div>
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" name="active" defaultChecked={initial.active ?? true} className="accent-[#0a7a3d]" />
+        <label className="flex min-h-11 items-center gap-3 text-sm">
+          <input type="checkbox" name="active" defaultChecked={initial.active ?? true} className="checkbox" />
           Visible on the site
         </label>
 
         {state?.error && <p className="text-sm text-accent">{state.error}</p>}
         {state?.ok && <p className="text-sm text-brand">{state.ok}</p>}
 
-        <button disabled={pending || preparing} className="btn btn-primary">
+        <button disabled={pending || preparing} className="btn btn-primary w-full sm:w-auto">
           {pending ? "Saving…" : initial.id ? "Save changes" : "Add contestant"}
         </button>
       </div>

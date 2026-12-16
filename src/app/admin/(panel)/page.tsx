@@ -30,11 +30,11 @@ export default async function Dashboard() {
   return (
     <div className="space-y-10">
       <AutoRefresh seconds={30} />
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {stats.map(([label, value]) => (
-          <div key={label} className="card rounded-2xl p-5">
+          <div key={label} className="card min-w-0 rounded-2xl p-4 sm:p-5">
             <div className="text-xs font-medium text-muted">{label}</div>
-            <div className="mt-2 font-display text-2xl font-semibold text-brand tabular-nums">{value}</div>
+            <div className="mt-2 truncate font-display text-xl font-semibold text-brand tabular-nums sm:text-2xl">{value}</div>
           </div>
         ))}
       </div>
@@ -45,11 +45,11 @@ export default async function Dashboard() {
         </p>
       )}
 
-      <div className="grid gap-8 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         {(["MR", "MISS"] as const).map((cat) => {
           const list = contestants.filter((c) => c.category === cat);
           return (
-            <section key={cat}>
+            <section key={cat} className="min-w-0">
               <h2 className="mb-3 font-display text-xl">{CATEGORY_LABEL[cat]}</h2>
               <table className="w-full text-sm">
                 <thead className="text-left text-xs font-medium text-muted">
@@ -59,7 +59,7 @@ export default async function Dashboard() {
                   {list.map((c, i) => (
                     <tr key={c.id} className="border-t border-line">
                       <td className="py-2.5 text-muted">{i + 1}</td>
-                      <td><Link href={`/admin/contestants/${c.id}`} className="hover:text-brand">{c.name} <span className="text-muted">No. {c.number}</span></Link></td>
+                      <td><Link href={`/admin/contestants/${c.id}`} className="inline-block py-1 hover:text-brand">{c.name} <span className="text-muted">No. {c.number}</span></Link></td>
                       <td className="text-right tabular-nums">{c.votes.toLocaleString()}</td>
                       <td className="text-right tabular-nums text-muted">{formatNaira(c.votes * VOTE_PRICE_NAIRA)}</td>
                     </tr>

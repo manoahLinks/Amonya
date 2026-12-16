@@ -48,10 +48,10 @@ export function Countdown({ closesAt }: { closesAt: string }) {
       <p className="sr-only" aria-live="polite">
         {t && t.secs === 0 ? `${t.days} days, ${t.hours} hours and ${t.mins} minutes left to vote` : ""}
       </p>
-      <div aria-hidden className="mt-2 flex gap-2 sm:gap-3">
+      <div aria-hidden className="mt-2 grid max-w-[22rem] grid-cols-4 gap-2 sm:flex sm:max-w-none sm:gap-3">
         {units.map(([value, label]) => (
-          <div key={label} className="w-[4.5rem] rounded-xl bg-white/10 py-2.5 text-center ring-1 ring-white/15 sm:w-20">
-            <div className="font-display text-[2rem] font-semibold leading-none tabular-nums sm:text-[2.5rem]">{value}</div>
+          <div key={label} className="rounded-xl bg-white/10 py-2.5 text-center ring-1 ring-white/15 sm:w-20">
+            <div className="font-display text-[clamp(1.5rem,8vw,2rem)] font-semibold leading-none tabular-nums sm:text-[2.5rem]">{value}</div>
             <div className="mt-1 text-xs text-white/70">{label}</div>
           </div>
         ))}

@@ -40,28 +40,28 @@ export default async function ContestantPage({ params }: PageProps<"/contestants
   const firstName = ct.name.split(" ")[0];
 
   return (
-    <div className="mx-auto max-w-5xl px-5 pb-28 pt-4 sm:pt-8 md:pb-16">
+    <div className="mx-auto max-w-5xl px-5 pb-28 pt-2 sm:pt-8 md:pb-16">
       <Link
         href={`/?c=${ct.category.toLowerCase()}#contestants`}
-        className="inline-flex min-h-11 items-center gap-1 text-sm text-muted hover:text-ink"
+        className="-ml-1 inline-flex min-h-11 items-center gap-1 pl-1 pr-3 text-sm text-muted hover:text-ink"
       >
         <svg aria-hidden viewBox="0 0 20 20" className="h-4 w-4"><path fill="currentColor" d="M12.7 4.3 7 10l5.7 5.7-1.06 1.06L4.88 10l6.76-6.76z" /></svg>
         Back
       </Link>
 
-      <div className="mt-2 grid gap-8 md:grid-cols-2 md:gap-12">
+      <div className="mt-1 grid gap-6 md:mt-2 md:grid-cols-2 md:gap-12">
         <div className="md:sticky md:top-24 md:self-start">
-          <div className="relative mx-auto w-full max-w-[min(100%,calc(55svh*0.8))] overflow-hidden rounded-2xl md:max-w-none">
+          <div className="relative mx-auto w-full max-w-[min(100%,calc(50svh*0.8))] overflow-hidden rounded-2xl md:max-w-none">
             <ContestantPhoto id={ct.id} name={ct.name} hasPhoto={ct.hasPhoto} version={ct.updatedAt} priority className="aspect-[4/5] w-full" />
             <span className="sash sash-lg" aria-hidden>No. {ct.number}</span>
           </div>
         </div>
 
         <div className="min-w-0">
-          <h1 className="font-display text-[2.25rem] font-semibold leading-tight sm:text-[2.75rem]">{ct.name}</h1>
-          {ct.bio && <p className="mt-3 max-w-[60ch] whitespace-pre-line text-ink/80">{ct.bio}</p>}
+          <h1 className="font-display text-[clamp(1.875rem,9vw,2.25rem)] font-semibold leading-tight sm:text-[2.75rem]">{ct.name}</h1>
+          {ct.bio && <p className="mt-2 max-w-[60ch] whitespace-pre-line text-ink/80 sm:mt-3">{ct.bio}</p>}
 
-          <div id="vote" className="mt-6 scroll-mt-24">
+          <div id="vote" className="mt-5 scroll-mt-20 sm:mt-6">
             {voting.open ? (
               <VoteForm contestantId={ct.id} />
             ) : (
@@ -69,7 +69,7 @@ export default async function ContestantPage({ params }: PageProps<"/contestants
             )}
           </div>
 
-          <div className="mt-6">
+          <div className="mt-4 sm:mt-6">
             <ShareButton url={`${siteUrl()}/contestants/${ct.id}`} text={`Vote for ${ct.name} (No. ${ct.number}) in ${EVENT_NAME}`} />
           </div>
         </div>
