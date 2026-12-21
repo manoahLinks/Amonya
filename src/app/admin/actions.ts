@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { checkPassword, endSession, requireAdmin, startSession } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { PaystackError, createSubaccount, listBanks, resolveAccount } from "@/lib/paystack";
 import { settleOrder } from "@/lib/votes";
 
 export type FormState = { error?: string; ok?: string } | undefined;
@@ -145,4 +146,66 @@ export async function saveSettings(_prev: FormState, formData: FormData): Promis
   });
   revalidatePath("/", "layout");
   return { ok: "Settings saved." };
+}
+
+// ---------- payout account ----------
+
+const PayoutInput = z.object({
+  bankCode: z.string().min(1, "Choose a bank.").max(20),
+  accountNumber: z.string().regex(/^\d{10}$/, "Account number must be 10 digits."),
+});
+
+export type PayoutResult = { error: string } | { error?: undefined; accountName?: string };
+
+/** Step 1: look up the account holder so the admin can check the name before saving. */
+export async function checkPayoutAccount(bankCode: string, accountNumber: string): Promise<PayoutResult> {
+  await requireAdmin();
+  const parsed = PayoutInput.safeParse({ bankCode, accountNumber });
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
+  try {
+    const account = await resolveAccount(parsed.data.accountNumber, parsed.data.bankCode);
+    return { accountName: account.account_name };
+  } catch {
+    return { error: "We couldn't find that account. Check the bank and account number, then try again." };
+  }
+}
+
+/** Step 2: create the Paystack subaccount and send new payments to it. Asks for the password because it redirects money. */
+export async function savePayoutAccount(bankCode: string, accountNumber: string, password: string): Promise<PayoutResult> {
+  await requireAdmin();
+  const parsed = PayoutInput.safeParse({ bankCode, accountNumber });
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
+  if (!checkPassword(String(password))) return { error: "Wrong password." };
+
+  try {
+    const [banks, account] = await Promise.all([
+      listBanks(),
+      resolveAccount(parsed.data.accountNumber, parsed.data.bankCode),
+    ]);
+    const sub = await createSubaccount({ name: account.account_name, ...parsed.data });
+    const data = {
+      subaccountCode: sub.subaccount_code,
+      payoutBank: banks.find((b) => b.code === parsed.data.bankCode)?.name ?? null,
+      payoutName: account.account_name,
+      payoutLast4: parsed.data.accountNumber.slice(-4),
+    };
+    await db.settings.upsert({ where: { id: 1 }, create: { id: 1, ...data }, update: data });
+  } catch (err) {
+    console.error("[admin] payout account failed", err);
+    const reason = err instanceof PaystackError ? ` Paystack said: "${err.message}"` : "";
+    return { error: `We couldn't add this account, so nothing changed.${reason}` };
+  }
+  revalidatePath("/admin/settings");
+  return {};
+}
+
+export async function removePayoutAccount(password: string): Promise<PayoutResult> {
+  await requireAdmin();
+  if (!checkPassword(String(password))) return { error: "Wrong password." };
+  await db.settings.update({
+    where: { id: 1 },
+    data: { subaccountCode: null, payoutBank: null, payoutName: null, payoutLast4: null },
+  });
+  revalidatePath("/admin/settings");
+  return {};
 }

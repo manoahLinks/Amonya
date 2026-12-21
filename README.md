@@ -29,6 +29,7 @@ Test it: `npm run test:settle` (uses a fake Paystack against your local DB).
 - Put your secret key in `PAYSTACK_SECRET_KEY` (test key while building, live key at launch).
 - Dashboard → Settings → API Keys & Webhooks → Webhook URL: `https://YOUR-DOMAIN/api/paystack/webhook`
 - Fees are absorbed by the event (Paystack's default — voters pay exactly ₦100 × votes).
+- Split: in Admin → Settings → Payout account, add a bank account to receive 97% of each new payment. This creates a Paystack subaccount. The main account keeps 3% (`MAIN_ACCOUNT_PERCENT` in `src/lib/config.ts`) and the subaccount pays Paystack's fee. Then verify the subaccount in the Paystack dashboard, or its first payout is held. If you switch between test and live keys, add the account again.
 - Test cards: https://paystack.com/docs/payments/test-payments
 
 ## Deploy (Vercel + Neon/Supabase Postgres)

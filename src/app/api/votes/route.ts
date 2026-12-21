@@ -3,7 +3,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { MAX_VOTES_PER_ORDER, VOTE_PRICE_NAIRA, siteUrl } from "@/lib/config";
 import { initializeTransaction } from "@/lib/paystack";
-import { getVotingState } from "@/lib/settings";
+import { getSettings, getVotingState } from "@/lib/settings";
 import { newReference } from "@/lib/votes";
 
 const Body = z.object({
@@ -32,6 +32,7 @@ export async function POST(request: Request) {
 
   const amountKobo = votes * VOTE_PRICE_NAIRA * 100;
   const reference = newReference();
+  const { subaccountCode } = await getSettings();
 
   await db.voteOrder.create({
     data: {
@@ -50,6 +51,7 @@ export async function POST(request: Request) {
       email,
       amountKobo,
       reference,
+      subaccountCode,
       callbackUrl: `${siteUrl()}/vote/complete`,
       metadata: {
         contestant_id: contestant.id,
