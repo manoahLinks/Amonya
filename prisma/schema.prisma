@@ -69,5 +69,11 @@ model Settings {
   id              Int       @id @default(1)
   votingOpen      Boolean   @default(true)
   closesAt        DateTime?
+  /// Paystack subaccount that receives most of each payment. Null = all to the main account.
+  subaccountCode  String?
+  /// For display in the admin only, e.g. "Access Bank" / "JANE DOE" / "6789".
+  payoutBank      String?
+  payoutName      String?
+  payoutLast4     String?
   updatedAt       DateTime  @updatedAt
 }
